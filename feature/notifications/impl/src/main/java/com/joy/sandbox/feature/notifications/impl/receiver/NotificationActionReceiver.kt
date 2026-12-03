@@ -7,6 +7,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
 import com.joy.sandbox.feature.notifications.impl.R
+import com.joy.sandbox.feature.notifications.impl.data.HeadsUpCustomNotificationFactory
 import com.joy.sandbox.feature.notifications.impl.data.LiveUpdateDismissState
 import com.joy.sandbox.feature.notifications.impl.data.NotificationIds
 
@@ -58,11 +59,10 @@ class NotificationActionReceiver : BroadcastReceiver() {
         // Повторный показ из фона (API 33+) требует POST_NOTIFICATIONS —
         // без разрешения уведомление просто останется отменённым.
         if (!notificationManager.areNotificationsEnabled()) return
-        val notification = NotificationCompat.Builder(context, NotificationIds.CHANNEL_HIGH)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.notifications_heads_up_custom_title))
-            .setContentText(context.getString(R.string.notifications_heads_up_custom_shade_text))
-            .setSilent(true)
+        // Тот же UI, что был во всплытии: фабрика общая с интерактором,
+        // единственное отличие — silent (повторный показ не должен всплывать).
+        val notification = HeadsUpCustomNotificationFactory(context)
+            .create(silent = true)
             .build()
         notificationManager.notify(NotificationIds.HEADS_UP_CUSTOM, notification)
     }

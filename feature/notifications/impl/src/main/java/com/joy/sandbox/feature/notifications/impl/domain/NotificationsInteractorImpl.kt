@@ -2,6 +2,7 @@ package com.joy.sandbox.feature.notifications.impl.domain
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -21,6 +22,7 @@ import androidx.core.app.Person
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
 import com.joy.sandbox.feature.notifications.impl.R
+import com.joy.sandbox.feature.notifications.impl.data.HeadsUpCustomNotificationFactory
 import com.joy.sandbox.feature.notifications.impl.data.NotificationChannels
 import com.joy.sandbox.feature.notifications.impl.data.NotificationIds
 import com.joy.sandbox.feature.notifications.impl.receiver.NotificationActionReceiver
@@ -50,6 +52,7 @@ import kotlinx.coroutines.launch
 class NotificationsInteractorImpl @Inject constructor(
     private val context: Context,
     private val channels: NotificationChannels,
+    private val headsUpCustomFactory: HeadsUpCustomNotificationFactory,
 ) : NotificationsInteractor {
 
     private val notificationManager = NotificationManagerCompat.from(context)
@@ -118,8 +121,13 @@ class NotificationsInteractorImpl @Inject constructor(
 
     @SuppressLint("MissingPermission")
     private fun notify(notificationId: Int, builder: NotificationCompat.Builder) {
+        notify(notificationId, builder.build())
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun notify(notificationId: Int, notification: Notification) {
         if (canNotify()) {
-            notificationManager.notify(notificationId, builder.build())
+            notificationManager.notify(notificationId, notification)
         }
     }
 
@@ -155,33 +163,13 @@ class NotificationsInteractorImpl @Inject constructor(
     }
 
     override fun showHeadsUpCustom() {
-        // Один layout на свёрнутый вид и всплытие, второй — на развёрнутый.
-        val headsUpView = RemoteViews(context.packageName, R.layout.view_notification_heads_up_custom)
-        val expandedView = RemoteViews(
-            context.packageName,
-            R.layout.view_notification_heads_up_custom_expanded,
+        // Сборка — в HeadsUpCustomNotificationFactory: receiver повторно
+        // показывает то же самое уведомление (silent) после смахивания
+        // всплытия, UI обязан совпадать по построению.
+        notify(
+            NotificationIds.HEADS_UP_CUSTOM,
+            headsUpCustomFactory.create(silent = false),
         )
-        val dismissIntent = Intent(context, NotificationActionReceiver::class.java)
-            .setAction(NotificationActionReceiver.ACTION_DISMISS_HEADS_UP_CUSTOM)
-        val dismissPendingIntent = PendingIntent.getBroadcast(
-            context,
-            NotificationIds.REQUEST_CODE_DISMISS_HEADS_UP_CUSTOM,
-            dismissIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        // Биндинг клика — на КАЖДУЮ вьюшку отдельно: RemoteViews не
-        // делится слушателями между собой, у каждого свой экземпляр.
-        listOf(headsUpView, expandedView).forEach {
-            it.setOnClickPendingIntent(R.id.button_dismiss, dismissPendingIntent)
-        }
-        val builder = baseBuilder(NotificationIds.CHANNEL_HIGH)
-            .setContentTitle(context.getString(R.string.notifications_heads_up_custom_title))
-            .setContentText(context.getString(R.string.notifications_heads_up_custom_text))
-            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-            .setCustomContentView(headsUpView)
-            .setCustomBigContentView(expandedView)
-            .setCustomHeadsUpContentView(headsUpView)
-        notify(NotificationIds.HEADS_UP_CUSTOM, builder)
     }
 
     override fun showLowPriority() {
