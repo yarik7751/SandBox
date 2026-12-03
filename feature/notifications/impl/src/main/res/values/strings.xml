@@ -29,7 +29,7 @@
 
     <!-- Heads-up с кастомным RemoteViews (кнопка смахивает всплытие, уведомление остаётся в шторке) -->
     <string name="notifications_heads_up_custom_title">Напоминание</string>
-    <string name="notifications_heads_up_custom_text">Кнопка справа уберёт всплытие — останется в шторке</string>
+    <string name="notifications_heads_up_custom_text">Тап откроет Подземелье, кнопка справа уберёт всплытие</string>
     <string name="notifications_heads_up_custom_expanded_text">Развёрнутый вид — тут больше места. Кнопка ниже тоже работает.</string>
     <string name="notifications_heads_up_custom_button">Скрыть</string>
 

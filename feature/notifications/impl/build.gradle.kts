@@ -29,6 +29,7 @@ dependencies {
 
     implementation(project(":core:navigation"))
     implementation(project(":core:ui"))
+    implementation(project(":feature:dungeon:api"))
     implementation(project(":utils"))
 
     implementation(platform(libs.androidx.compose.bom))

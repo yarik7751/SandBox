@@ -50,6 +50,8 @@ fun SandBoxAppContent(
     viewModelFactory: ViewModelFactory,
     contentProviders: Map<String, ScreenContentProvider>,
     snackBarManagerFlow: SnackBarManagerFlow,
+    /** Route экрана из extra входящего intent'а (уведомления) — открыть после старта. */
+    openRoute: String? = null,
 ) {
     MaterialTheme {
         Surface(
@@ -63,6 +65,15 @@ fun SandBoxAppContent(
                     viewModelFactory = viewModelFactory,
                     contentProviders = contentProviders,
                 )
+
+                // Тап из уведомления при холодном старте. Эффект объявлен
+                // после SandBoxNavHost — attach роутера (DisposableEffect
+                // внутри NavHost) гарантированно выполнился раньше.
+                LaunchedEffect(openRoute) {
+                    val route = openRoute ?: return@LaunchedEffect
+                    val screen = contentProviders[route]?.screen ?: return@LaunchedEffect
+                    router.navigateTo(screen)
+                }
 
                 SnackBarOverlay(
                     snackBarManagerFlow = snackBarManagerFlow,

@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
+import com.joy.sandbox.core.navigation.router.JoyRouter
+import com.joy.sandbox.feature.dungeon.api.DungeonJoyScreen
 import com.joy.sandbox.feature.notifications.impl.R
 import com.joy.sandbox.feature.notifications.impl.receiver.NotificationActionReceiver
 import javax.inject.Inject
@@ -53,8 +55,11 @@ class HeadsUpCustomNotificationFactory @Inject constructor(
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.notifications_heads_up_custom_title))
             .setContentText(context.getString(R.string.notifications_heads_up_custom_text))
-            // Автоотмена: тап по уведомлению в шторке снимает его.
+            // Автоотмена: тап по уведомлению снимает его.
             .setAutoCancel(true)
+            // Тап по контенту (всплытие или шторка) открывает Подземелье:
+            // route цели кладём в extra лаунчер-интента, навигирует :app.
+            .setContentIntent(createOpenDungeonPendingIntent())
             // DecoratedCustomViewStyle оставляет стандартные «плашки»
             // (иконку приложения, время) вокруг нашего layout.
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
@@ -62,5 +67,30 @@ class HeadsUpCustomNotificationFactory @Inject constructor(
             .setCustomBigContentView(expandedView)
             .setCustomHeadsUpContentView(headsUpView)
             .setSilent(silent)
+    }
+
+    /**
+     * Tap по контенту уведомления открывает фичу Подземелье.
+     *
+     * Уведомление не может дёрнуть JoyRouter — оно приводит пользователя
+     * в MainActivity через лаунчер-интент, куда кладём route цели
+     * ([JoyRouter.EXTRA_OPEN_ROUTE]). Навигацией занимается :app: маппинг
+     * route → экран идёт через Dagger-мапу ScreenContentProvider, так что
+     * зависимость на :app отсюда не нужна.
+     */
+    private fun createOpenDungeonPendingIntent(): PendingIntent {
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?.apply {
+                putExtra(JoyRouter.EXTRA_OPEN_ROUTE, DungeonJoyScreen.ROUTE)
+                // SINGLE_TOP: приложение уже открыто — придём в onNewIntent,
+                // а не в новый экземпляр Activity поверх стека.
+                addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            }
+        return PendingIntent.getActivity(
+            context,
+            NotificationIds.REQUEST_CODE_HEADS_UP_CUSTOM_TAP,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 }

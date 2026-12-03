@@ -1,5 +1,6 @@
 package com.joy.sandbox
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -34,7 +35,25 @@ class MainActivity : ComponentActivity() {
                 viewModelFactory = viewModelFactory,
                 contentProviders = screenContentProviders,
                 snackBarManagerFlow = snackBarManagerFlow,
+                // Холодный старт по тапу из уведомления: route цели
+                // навигируется в AppContent после attach роутера.
+                openRoute = intent?.getStringExtra(JoyRouter.EXTRA_OPEN_ROUTE),
             )
         }
+    }
+
+    /**
+     * Тёплый старт (SINGLE_TOP): приложение уже открыто — роутер давно
+     * подключён, навигируем сразу, без плагинга через Compose.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(JoyRouter.EXTRA_OPEN_ROUTE)?.let(::navigateToRoute)
+    }
+
+    /** Маппинг route → экран — через Dagger-мапу провайдеров фич. */
+    private fun navigateToRoute(route: String) {
+        val screen = screenContentProviders[route]?.screen ?: return
+        router.navigateTo(screen)
     }
 }

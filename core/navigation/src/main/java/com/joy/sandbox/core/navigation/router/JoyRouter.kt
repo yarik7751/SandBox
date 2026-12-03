@@ -135,4 +135,16 @@ class JoyRouter : ScreensFlow, CurrentArgs {
     override fun <A : Parcelable> get(): A {
         return requireNotNull(screensFlow.value.lastOrNull()).args as A
     }
+
+    companion object {
+
+        /**
+         * Extra ключ входящего Intent'а (уведомления, шорткаты): route
+         * экрана, на который нужно перейти после открытия MainActivity.
+         * Значение — route из JoyScreen (напр. DungeonJoyScreen.ROUTE).
+         * Обработка лежит на :app (MainActivity/AppContent): маппинг
+         * route → экран идёт через Dagger-мапу ScreenContentProvider.
+         */
+        const val EXTRA_OPEN_ROUTE = "sandbox_extra_open_route"
+    }
 }

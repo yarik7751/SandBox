@@ -55,4 +55,5 @@ object NotificationIds {
     const val REQUEST_CODE_REPLY = 2
     const val REQUEST_CODE_LIVE_UPDATE_DISMISSED = 3
     const val REQUEST_CODE_DISMISS_HEADS_UP_CUSTOM = 4
+    const val REQUEST_CODE_HEADS_UP_CUSTOM_TAP = 5
 }
