@@ -31,6 +31,12 @@ interface NotificationsInteractor {
     /** Heads-up на канале HIGH — выпадает поверх экрана со звуком. */
     fun showHeadsUp()
 
+    /**
+     * Heads-up с кастомным RemoteViews (заголовок, описание, кнопка).
+     * Клик по кнопке убирает всплытие, уведомление остаётся в шторке.
+     */
+    fun showHeadsUpCustom()
+
     /** Тихое уведомление на канале LOW. */
     fun showLowPriority()
 

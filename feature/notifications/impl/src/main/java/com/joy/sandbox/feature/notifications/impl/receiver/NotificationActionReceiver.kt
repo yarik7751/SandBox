@@ -29,6 +29,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_MARK_READ -> cancelNotification(context, NotificationIds.ACTIONS)
             ACTION_REPLY -> handleReply(context, intent)
+            // Кнопка «Скрыть» в кастомном heads-up: убираем только
+            // всплытие, само уведомление остаётся в шторке.
+            ACTION_DISMISS_HEADS_UP_CUSTOM -> collapseHeadsUp(context)
             // Пользователь смахнул/открепил Live Update — сценарий
             // обязан прекратить обновления (требование системы).
             ACTION_LIVE_UPDATE_DISMISSED -> LiveUpdateDismissState.markDismissed()
@@ -38,6 +41,30 @@ class NotificationActionReceiver : BroadcastReceiver() {
     /** «Прочитано» — просто отменяем уведомление по его id. */
     private fun cancelNotification(context: Context, notificationId: Int) {
         NotificationManagerCompat.from(context).cancel(notificationId)
+    }
+
+    /**
+     * Убрать всплытие, оставив уведомление в шторке.
+     *
+     * Публичного API «смахнуть только heads-up» у приложений нет — это
+     * внутренности SystemUI. Рабочий приём: cancel() убирает уведомление
+     * вместе со всплытием, а немедленный повторный notify() с
+     * setSilent(true) кладёт его обратно в шторку БЕЗ peek-эффекта —
+     * setSilent запрещает всплытие независимо от importance канала.
+     */
+    private fun collapseHeadsUp(context: Context) {
+        val notificationManager = NotificationManagerCompat.from(context)
+        notificationManager.cancel(NotificationIds.HEADS_UP_CUSTOM)
+        // Повторный показ из фона (API 33+) требует POST_NOTIFICATIONS —
+        // без разрешения уведомление просто останется отменённым.
+        if (!notificationManager.areNotificationsEnabled()) return
+        val notification = NotificationCompat.Builder(context, NotificationIds.CHANNEL_HIGH)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.notifications_heads_up_custom_title))
+            .setContentText(context.getString(R.string.notifications_heads_up_custom_shade_text))
+            .setSilent(true)
+            .build()
+        notificationManager.notify(NotificationIds.HEADS_UP_CUSTOM, notification)
     }
 
     /**
@@ -80,6 +107,10 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
         /** Ключ, под которым RemoteInput кладёт введённый текст в Intent. */
         const val KEY_REPLY = "sandbox_notifications_key_reply"
+
+        /** Кнопка «Скрыть» в кастомном heads-up (RemoteViews). */
+        const val ACTION_DISMISS_HEADS_UP_CUSTOM =
+            "com.joy.sandbox.feature.notifications.impl.action.DISMISS_HEADS_UP_CUSTOM"
 
         /** Отмена Live Update пользователем (deleteIntent). */
         const val ACTION_LIVE_UPDATE_DISMISSED =

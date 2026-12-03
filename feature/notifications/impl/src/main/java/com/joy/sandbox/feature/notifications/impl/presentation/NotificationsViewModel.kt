@@ -85,6 +85,8 @@ class NotificationsViewModel @Inject constructor(
 
     fun onHeadsUpClick() = interactor.showHeadsUp()
 
+    fun onHeadsUpCustomClick() = interactor.showHeadsUpCustom()
+
     fun onLowPriorityClick() = interactor.showLowPriority()
 
     // ---- Стили раскрытия ----

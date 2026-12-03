@@ -25,6 +25,14 @@
     <string name="notifications_button_reply">Быстрый ответ</string>
     <string name="notifications_button_custom">Кастомный layout</string>
     <string name="notifications_button_delayed">Через 5 секунд</string>
+    <string name="notifications_button_heads_up_custom">Heads-up: RemoteViews + кнопка</string>
+
+    <!-- Heads-up с кастомным RemoteViews (кнопка смахивает всплытие, уведомление остаётся в шторке) -->
+    <string name="notifications_heads_up_custom_title">Напоминание</string>
+    <string name="notifications_heads_up_custom_text">Кнопка справа уберёт всплытие — останется в шторке</string>
+    <string name="notifications_heads_up_custom_expanded_text">Развёрнутый вид — тут больше места. Кнопка ниже тоже работает.</string>
+    <string name="notifications_heads_up_custom_shade_text">Всплытие смахнули кнопкой — уведомление осталось в шторке</string>
+    <string name="notifications_heads_up_custom_button">Скрыть</string>
 
     <!-- Тексты самих уведомлений -->
     <string name="notifications_channel_default_name">Основной (DEFAULT)</string>

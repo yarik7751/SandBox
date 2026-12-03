@@ -154,6 +154,36 @@ class NotificationsInteractorImpl @Inject constructor(
         notify(NotificationIds.HEADS_UP, builder)
     }
 
+    override fun showHeadsUpCustom() {
+        // Один layout на свёрнутый вид и всплытие, второй — на развёрнутый.
+        val headsUpView = RemoteViews(context.packageName, R.layout.view_notification_heads_up_custom)
+        val expandedView = RemoteViews(
+            context.packageName,
+            R.layout.view_notification_heads_up_custom_expanded,
+        )
+        val dismissIntent = Intent(context, NotificationActionReceiver::class.java)
+            .setAction(NotificationActionReceiver.ACTION_DISMISS_HEADS_UP_CUSTOM)
+        val dismissPendingIntent = PendingIntent.getBroadcast(
+            context,
+            NotificationIds.REQUEST_CODE_DISMISS_HEADS_UP_CUSTOM,
+            dismissIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        // Биндинг клика — на КАЖДУЮ вьюшку отдельно: RemoteViews не
+        // делится слушателями между собой, у каждого свой экземпляр.
+        listOf(headsUpView, expandedView).forEach {
+            it.setOnClickPendingIntent(R.id.button_dismiss, dismissPendingIntent)
+        }
+        val builder = baseBuilder(NotificationIds.CHANNEL_HIGH)
+            .setContentTitle(context.getString(R.string.notifications_heads_up_custom_title))
+            .setContentText(context.getString(R.string.notifications_heads_up_custom_text))
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(headsUpView)
+            .setCustomBigContentView(expandedView)
+            .setCustomHeadsUpContentView(headsUpView)
+        notify(NotificationIds.HEADS_UP_CUSTOM, builder)
+    }
+
     override fun showLowPriority() {
         val builder = baseBuilder(NotificationIds.CHANNEL_LOW)
             .setContentTitle(context.getString(R.string.notifications_low_title))

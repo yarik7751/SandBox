@@ -140,6 +140,9 @@ private fun NotificationButtons(viewModel: NotificationsViewModel) {
         Button(onClick = viewModel::onHeadsUpClick) {
             Text(text = stringResource(R.string.notifications_button_heads_up))
         }
+        Button(onClick = viewModel::onHeadsUpCustomClick) {
+            Text(text = stringResource(R.string.notifications_button_heads_up_custom))
+        }
         Button(onClick = viewModel::onLowPriorityClick) {
             Text(text = stringResource(R.string.notifications_button_low))
         }

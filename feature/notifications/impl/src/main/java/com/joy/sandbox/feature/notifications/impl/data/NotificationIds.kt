@@ -38,6 +38,7 @@ object NotificationIds {
     const val CUSTOM = 1015
     const val DELAYED = 1016
     const val LIVE_UPDATE = 1017
+    const val HEADS_UP_CUSTOM = 1018
 
     // Дочерние уведомления группы должны иметь РАЗНЫЕ id.
     const val GROUP_CHILD_FIRST = 1101
@@ -53,4 +54,5 @@ object NotificationIds {
     const val REQUEST_CODE_MARK_READ = 1
     const val REQUEST_CODE_REPLY = 2
     const val REQUEST_CODE_LIVE_UPDATE_DISMISSED = 3
+    const val REQUEST_CODE_DISMISS_HEADS_UP_CUSTOM = 4
 }
